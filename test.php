@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TujuhTrio - Dispatcher</title>
+  <title>DistribusiPro - Role Based CRUD</title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -87,8 +87,6 @@
       background: var(--soft-blue); padding: 9px 13px;
       border-radius: 999px; font-weight: 800; color: var(--primary-dark);
     }
-    
-    .dropdown-menu-custom { right:0; left:auto; border-radius:14px; padding:10px; min-width:200px; }
 
     .content-section { display: none; }
     .content-section.active { display: block; animation: fadeIn .25s ease; }
@@ -170,34 +168,33 @@
       <div class="brand">
         <div class="brand-icon"><i class="bi bi-truck-front fs-4"></i></div>
         <div>
-          <h1>TujuhTrio</h1>
-          <small>Distribution dashboard</small>
+          <h1>DistribusiPro</h1>
+          <small>Role based dashboard</small>
         </div>
       </div>
+
+      <div class="role-box">
+        <label class="form-label">Pilih Tampilan User</label>
+        <select class="form-select" id="roleSelector" onchange="changeRole()">
+          <option value="admin">Admin</option>
+          <option value="dispatcher">Dispatcher</option>
+          <option value="manajemen">Manajemen</option>
+        </select>
+      </div>
+
       <nav id="sidebarMenu"></nav>
     </aside>
 
     <main class="main-content">
       <div class="topbar">
         <div class="d-flex align-items-center gap-3">
-          
+          <button class="btn btn-light mobile-toggle" onclick="toggleSidebar()"><i class="bi bi-list fs-4"></i></button>
           <div class="page-title">
-            <h2 id="pageTitle">Dashboard Dispatcher</h2>
-            <p id="pageSubtitle">Fokus pada penjadwalan trip, update status armada, dan input biaya.</p>
+            <h2 id="pageTitle">Dashboard Admin</h2>
+            <p id="pageSubtitle">Kelola seluruh data master dan operasional distribusi.</p>
           </div>
         </div>
-        
-        <div class="dropdown">
-        <div class="user-badge" data-bs-toggle="dropdown" aria-expanded="false">
-          <div class="user-badge"><i class="bi bi-person-circle"></i> <span id="roleBadge">Dispatcher</span></div>
-        </div>
-        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-custom">
-          <li><span class="dropdown-item-text"><strong>Nama:</strong> Admin User</span></li>
-          <li><span class="dropdown-item-text"><strong>Email:</strong> admin@distribusi.test</span></li>
-          <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
-        </ul>
-      </div>
+        <div class="user-badge"><i class="bi bi-person-circle"></i> <span id="roleBadge">Admin</span></div>
       </div>
 
       <section class="content-section active" id="dashboard">
@@ -351,16 +348,24 @@
   <script>
     const modalArmada = new bootstrap.Modal(document.getElementById('armadaModal'));
     const simpleModal = new bootstrap.Modal(document.getElementById('simpleModal'));
-    let currentRole = 'dispatcher';
+    let currentRole = 'admin';
 
     const roleMenus = {
+      admin: [
+        ['dashboard', 'bi-grid-1x2-fill', 'Dashboard'], ['armada', 'bi-truck', 'Armada'], ['driver', 'bi-person-badge', 'Driver'], ['jalur', 'bi-signpost-2', 'Jalur'], ['trip', 'bi-box-seam', 'Trip'], ['biaya', 'bi-cash-coin', 'Biaya'], ['users', 'bi-people', 'User'], ['laporan', 'bi-file-earmark-bar-graph', 'Laporan']
+      ],
       dispatcher: [
         ['dashboard', 'bi-speedometer2', 'Dashboard Operasional'], ['armada', 'bi-truck', 'Status Armada'], ['trip', 'bi-box-seam', 'Penjadwalan Trip'], ['biaya', 'bi-cash-coin', 'Input Biaya'], ['laporan', 'bi-clock-history', 'Riwayat']
       ],
+      manajemen: [
+        ['dashboard', 'bi-bar-chart-fill', 'Dashboard KPI'], ['armada', 'bi-truck', 'Monitoring Armada'], ['jalur', 'bi-signpost-2', 'Monitoring Jalur'], ['trip', 'bi-box-seam', 'Monitoring Trip'], ['biaya', 'bi-cash-coin', 'Monitoring Biaya'], ['laporan', 'bi-file-earmark-bar-graph', 'Laporan']
+      ]
     };
 
     const roleCopy = {
+      admin: ['Dashboard Admin', 'Kelola seluruh data master dan operasional distribusi.', 'Admin', 'Admin memiliki akses penuh untuk tambah, ubah, hapus, dan melihat seluruh data.'],
       dispatcher: ['Dashboard Dispatcher', 'Fokus pada penjadwalan trip, update status armada, dan input biaya.', 'Dispatcher', 'Dispatcher hanya mengelola aktivitas operasional harian seperti trip, status armada, dan biaya.'],
+      manajemen: ['Dashboard Manajemen', 'Pantau KPI, laporan, biaya, utilisasi armada, dan performa operasional.', 'Manajemen', 'Manajemen hanya melihat data dan laporan. Tombol tambah, edit, dan hapus disembunyikan.']
     };
 
     let armada = [
@@ -381,13 +386,14 @@
       return 'badge-neutral';
     }
 
-
-    function logout(){
-    if(confirm('Apakah Anda yakin ingin logout?')){
-      alert('Anda telah logout.');
-      window.location.reload();
+    function changeRole() {
+      currentRole = document.getElementById('roleSelector').value;
+      document.getElementById('roleBadge').innerText = roleCopy[currentRole][2];
+      buildMenu();
+      showSection('dashboard');
+      applyRoleAccess();
+      refreshAll();
     }
-  }
 
     function buildMenu() {
       document.getElementById('sidebarMenu').innerHTML = roleMenus[currentRole].map((m, i) => `

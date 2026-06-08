@@ -1,42 +1,34 @@
 <?php
-require "Services/function.php";
+require_once __DIR__ . "/function.php";
 
-global $db;
+$error = '';
+$success = '';
+$emailValue = '';
 
-if (isset($_POST["regis"])) {
+if (isLoggedIn() && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirectByRole($_SESSION['role']);
+}
 
-    if ( registrasi ($_POST) > 0) {
-        echo "<script>
-                alert('Registrasi Berhasil!');
-                document.location.href = 'login.php';
-            </script>";
-    } else {
-        $pesan_error = mysqli_error($db);
-        echo "<script>
-                alert('Registrasi Gagal!')" . $pesan_error . "';
-            </script>";
+if (isset($_GET['pesan'])) {
+    if ($_GET['pesan'] === 'login') {
+        $error = 'Silakan login terlebih dahulu untuk mengakses sistem.';
+    } elseif ($_GET['pesan'] === 'logout') {
+        $success = 'Anda berhasil logout.';
+    } elseif ($_GET['pesan'] === 'role') {
+        $error = 'Role akun belum valid. Hubungi admin sistem.';
     }
 }
 
-if (isset($_POST["Login"])) {
-    $email = $_POST["email"];
-    $password = $_POST["pass"];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Login'])) {
+    $emailValue = trim((string)($_POST['email'] ?? ''));
+    $passwordInput = (string)($_POST['pass'] ?? '');
 
-    $return = mysqli_query($db, "SELECT * FROM users WHERE email = '$email'");
+    $login = loginUser($emailValue, $passwordInput);
 
-    if (mysqli_num_rows($return) === 1) {
-        $row = mysqli_fetch_assoc($return);
-        if (password_verify($password, $row["password"])) {
-
-            header("Location: index.php");
-            exit;
-        }
+    if ($login['success']) {
+        redirectByRole($login['role']);
     }
-    
-    $error = true;
 
+    $error = $login['message'];
 }
-
-
-
 ?>
