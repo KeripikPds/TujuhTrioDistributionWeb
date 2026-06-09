@@ -16,6 +16,16 @@ if (!$db) {
 
 mysqli_set_charset($db, "utf8mb4");
 
+
+function sendNoCacheHeaders() {
+    if (!headers_sent()) {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Cache-Control: post-check=0, pre-check=0', false);
+        header('Pragma: no-cache');
+        header('Expires: 0');
+    }
+}
+
 function authEsc($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
@@ -79,13 +89,27 @@ function redirectByRole($role) {
 }
 
 function isLoggedIn() {
-    return isset($_SESSION['user']) && isset($_SESSION['role']) && $_SESSION['role'] !== '';
+    if (!isset($_SESSION['user']) || !isset($_SESSION['role']) || $_SESSION['role'] === '') {
+        return false;
+    }
+
+    $sessionRole = normalizeRole($_SESSION['role'] ?? '');
+    $userRole = normalizeRole($_SESSION['user']['role'] ?? '');
+
+    if ($sessionRole === '' || $userRole === '' || $sessionRole !== $userRole) {
+        return false;
+    }
+
+    return in_array($sessionRole, ['admin', 'dispatcher', 'manajemen'], true);
 }
 
 function requireLogin() {
     if (!isLoggedIn()) {
+        $_SESSION = [];
         redirectTo('login.php?pesan=login');
     }
+
+    sendNoCacheHeaders();
 }
 
 function requireRole(array $allowedRoles) {

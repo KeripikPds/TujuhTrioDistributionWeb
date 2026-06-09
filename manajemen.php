@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . "/Services/function.php";
-requireRole(["manajemen", "admin"]);
+requireRole(["manajemen"]);
 
 $hostname = "localhost";
 $username = "root";
@@ -210,7 +210,7 @@ function fetchRows($conn, $sql) {
 $defaultUserName = 'Manajemen User';
 $defaultUserEmail = 'manajemen@distribusi.test';
 $sessionRole = strtolower((string)($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')));
-if ($sessionRole !== '' && !in_array($sessionRole, ['manajemen', 'admin'], true)) {
+if ($sessionRole !== '' && !in_array($sessionRole, ['manajemen'], true)) {
     die('Akses ditolak. Halaman ini hanya untuk Manajemen.');
 }
 

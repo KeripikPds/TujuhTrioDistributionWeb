@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . "/Services/function.php";
-requireRole(["dispatcher", "admin"]);
+requireRole(["dispatcher"]);
 
 $hostname = "localhost";
 $username = "root";
@@ -210,7 +210,7 @@ function fetchRows($conn, $sql) {
 $defaultUserName = 'Dispatcher User';
 $defaultUserEmail = 'dispatcher@distribusi.test';
 $sessionRole = strtolower((string)($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')));
-if ($sessionRole !== '' && !in_array($sessionRole, ['dispatcher', 'admin'], true)) {
+if ($sessionRole !== '' && !in_array($sessionRole, ['dispatcher'], true)) {
     die('Akses ditolak. Halaman ini hanya untuk Dispatcher.');
 }
 

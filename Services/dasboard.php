@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . "/function.php";
+requireRole(["admin"]);
+
 // ==============================================================================
 // 1. INISIALISASI KONEKSI DATABASE
 // Gunakan pengecekan isset agar tidak tabrakan dengan koneksi di index.php

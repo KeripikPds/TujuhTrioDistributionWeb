@@ -23,7 +23,7 @@ if (!validDateOrEmpty($start) || !validDateOrEmpty($end)) {
 }
 
 $python = getenv('PYTHON_BIN') ?: 'python'; // ubah ke path python.exe jika diperlukan
-$script = __DIR__ . DIRECTORY_SEPARATOR . 'laporan_generator.py';
+$script = __DIR__ . DIRECTORY_SEPARATOR . 'Services/laporan_generator.py';
 $exportDir = __DIR__ . DIRECTORY_SEPARATOR . 'exports';
 
 if (!is_dir($exportDir)) {
